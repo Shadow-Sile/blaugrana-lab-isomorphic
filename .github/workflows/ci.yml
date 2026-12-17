@@ -17,7 +17,7 @@ jobs:
       - name: Construeix i arrenca el contenidor amb PostgreSQL
         run: |
           docker build -t blaugrana .
-          docker run -d --name lab -p 127.0.0.1:3000:3000 -e NODE_ENV=production -v pgdata:/var/lib/postgresql/data blaugrana
+          docker run -d --name lab -p 127.0.0.1:3000:3000 -e NODE_ENV=production -e RAILWAY_GIT_COMMIT_SHA="$GITHUB_SHA" -v pgdata:/var/lib/postgresql/data blaugrana
           curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:3000/salut
       - run: npm test
         env:

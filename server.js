@@ -18,7 +18,8 @@ app.use((req, res, next) => {
 app.use(express.static(fileURLToPath(new URL('./public', import.meta.url))))
 app.get('/salut', async (req, res) => {
   await bd.llegeix('salut')
-  res.json({ ok: true })
+  const commit = process.env.RAILWAY_GIT_COMMIT_SHA || null
+  res.set('Cache-Control', 'no-store').json({ ok: true, commit })
 })
 
 // Una galeta aleatòria identifica el navegador. A la BD només en desem el resum.

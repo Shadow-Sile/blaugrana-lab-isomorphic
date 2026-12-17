@@ -2,6 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 const base = process.env.TEST_URL
+test('La ruta de salut consulta la BD i identifica la versió', { skip: !base }, async () => {
+  const resposta = await fetch(base + '/salut')
+  assert.equal(resposta.status, 200)
+  assert.equal(resposta.headers.get('cache-control'), 'no-store')
+  const dades = await resposta.json()
+  assert.equal(dades.ok, true)
+  if (process.env.GITHUB_SHA) assert.equal(dades.commit, process.env.GITHUB_SHA)
+})
+
 test('SSR, favorits, CRUD de notes i separació per navegador', { skip: !base }, async () => {
   const inici = await fetch(base)
   const html = await inici.text()

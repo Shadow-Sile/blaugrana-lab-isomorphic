@@ -38,7 +38,7 @@ El mòdul compartit exporta `render`, `plantilla` i `validaNota`. No necessita a
 
 | Mètode | Ruta | Operació |
 |---|---|---|
-| GET | `/salut` | Comprova l’accés a PostgreSQL |
+| GET | `/salut` | Comprova l’accés a PostgreSQL i mostra el commit de Railway |
 | GET | `/api/quadern` | Llegeix els favorits i les notes de la sessió |
 | PUT | `/api/favorits/:partit` | Marca o desmarca amb `{"actiu":true}` o `{"actiu":false}` |
 | POST | `/api/notes` | Crea una nota amb `{"partit":22,"text":"Pressió alta"}` |
@@ -75,8 +75,10 @@ Sense `TEST_URL`, l’ordre `npm test` executa només les proves unitàries.
 
 ## Desplegament i CI/CD
 
-[GitHub Actions](.github/workflows/ci.yml) valida la sintaxi, construeix el contenidor, arrenca PostgreSQL, consulta `/salut` i executa les proves a cada push i pull request. Railway segueix la branca `main` i desplega els canvis automàticament. Les dues tasques s’executen en paral·lel. El control de salut de Railway comprova el servidor i les taules abans d’acceptar el desplegament.
+[GitHub Actions](.github/workflows/ci.yml) valida la sintaxi, construeix el contenidor, arrenca PostgreSQL, consulta `/salut` i executa les proves a cada push i pull request. Railway segueix la branca `main` amb «Wait for CI» activat. Quan les proves passen, Railway desplega automàticament el commit. Si fallen, es manté la versió anterior. El control de salut de Railway comprova el servidor i les taules abans d’acceptar el desplegament.
+
+Per verificar el desplegament, compara el camp `commit` de [la ruta de salut](https://blaugrana-lab-isomorphic-production.up.railway.app/salut) amb el SHA de l’última execució correcta de `main` a [GitHub Actions](https://github.com/Shadow-Sile/blaugrana-lab-isomorphic/actions). En local, el camp val `null` si no s’ha definit `RAILWAY_GIT_COMMIT_SHA`.
 
 Per adaptar-se al límit de serveis del pla gratuït, el [Dockerfile](Dockerfile) inclou Node.js i PostgreSQL 15. [inici.sh](inici.sh) inicialitza el volum només si està buit, arrenca PostgreSQL amb un sòcol Unix local i executa l’aplicació amb un usuari sense privilegis. Només s’exposa el port HTTP de l’aplicació. Aquesta configuració utilitza una sola rèplica.
 
-Per reproduir el desplegament, connecta el repositori a un servei de Railway, munta un volum a `/var/lib/postgresql/data`, configura `NODE_ENV=production` i `PORT=8080` i genera un domini per al port 8080. [railway.json](railway.json) defineix la construcció i el control de salut. Si es defineix `DATABASE_URL`, l’aplicació utilitza el PostgreSQL extern i omet l’arrencada del servidor local.
+Per reproduir el desplegament, connecta el repositori a un servei de Railway, munta un volum a `/var/lib/postgresql/data`, configura `NODE_ENV=production` i `PORT=8080` i genera un domini per al port 8080. A la configuració del servei, activa el desplegament automàtic de `main` i «Wait for CI». Afegeix `/salut` com a control de salut amb un temps límit de 120 segons. Si es defineix `DATABASE_URL`, l’aplicació utilitza el PostgreSQL extern i omet l’arrencada del servidor local.
