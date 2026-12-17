@@ -39,8 +39,10 @@ section { padding:22px 24px; border-radius:16px; background:white; box-shadow:0 
 .kpis rect:nth-last-child(n+2) { opacity:.45 }
 small { display:block; font-size:13px; font-weight:450; color:#62718b }
 .graella { grid-template-columns:1.32fr 1fr; align-items:start }
+.kpis + .graella { align-items:stretch }
 .camp { background:linear-gradient(115deg,#182f58,#10203e); color:white; border:0 }
 .camp select { background:#243c65; color:white; border-color:#ffffff30; max-width:55%; padding:8px }
+.mapa small { color:#d5e0fc; margin-top:10px }
 .mapa svg { width:100%; display:block }
 .tir,.gol { stroke:#fff; stroke-width:2; fill:#437efc }
 .gol { fill:#ffd34c; stroke:#fff4b1 }

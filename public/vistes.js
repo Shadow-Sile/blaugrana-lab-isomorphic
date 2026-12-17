@@ -41,6 +41,7 @@ function indicadors(partits) {
   const gols = suma(partits, 'favor')
   const rebuts = suma(partits, 'contra')
   const decimal = x => x.toFixed(1).replace('.', ',')
+  // Les barres mostren els últims 12 partits, del més antic al més recent.
   const llista = [
     ['Partits', n, `${v} victòries · ${e} empats · ${n-v-e} derrotes`, p => p.favor-p.contra],
     ['Gols a favor', gols, decimal(gols/n)+' per partit', p => p.favor],
@@ -63,6 +64,8 @@ function indicadors(partits) {
 function mapa(p, filtre = '') {
   const tirs = p.tirs.filter(t => !filtre || t.jugador === filtre)
   const gols = tirs.filter(t => t.gol).length
+  const diferencia = !filtre && p.favor > gols
+    ? '<small>Hi ha un gol al marcador sense cap tir del Barça associat.</small>' : ''
   const punts = tirs.map((t,i) => {
     const text = `${t.minut} · ${t.jugador} · ${t.gol ? 'Gol' : 'Tir'}`
     return `<circle role="button" tabindex="0" aria-label="${text}" data-tir="${i}"
@@ -83,7 +86,7 @@ function mapa(p, filtre = '') {
     <div class="llegenda"><span>${tirs.length} tirs</span><span>${gols} ${gols===1?'gol':'gols'}</span>
       <select aria-label="Selecciona un tir" id="detall-tir"><option value="">Detall del tir</option>
       ${opcions(tirs.map((t,i) => [i, t.minut+' · '+t.jugador+(t.gol?' · Gol':'')]), '')}</select>
-    </div></div>`
+    </div>${diferencia}</div>`
 }
 
 function taula(partits, dades, enllac) {
