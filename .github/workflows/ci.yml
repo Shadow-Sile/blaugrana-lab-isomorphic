@@ -1,0 +1,27 @@
+name: Proves
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  comprova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: Construeix i arrenca el contenidor amb PostgreSQL
+        run: |
+          docker build -t blaugrana .
+          docker run -d --name lab -p 127.0.0.1:3000:3000 -e NODE_ENV=production -v pgdata:/var/lib/postgresql/data blaugrana
+          curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:3000/salut
+      - run: npm test
+        env:
+          TEST_URL: http://127.0.0.1:3000
+      - name: Registre en cas d'error
+        if: failure()
+        run: docker logs lab
